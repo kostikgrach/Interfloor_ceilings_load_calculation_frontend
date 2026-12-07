@@ -1,21 +1,22 @@
-import { useState } from 'react'
-import type { Load } from '../data'
-import { filterLoads, loadLimits, type LoadRange } from '../filter'
+import { useEffect } from 'react'
+import { Alert, Button } from 'react-bootstrap'
 import { LoadCard } from '../components/LoadCard'
 import { LoadFilter } from '../components/LoadFilter'
+import { useAppDispatch, useAppSelector } from '../store'
+import { applyLoadRange, getFloorLoads, setLoadRange } from '../store/floorLoadsSlice'
 
-export function Catalog({ loads }: { loads: readonly Load[] }) {
-  const [range, setRange] = useState<LoadRange>(loadLimits)
-  const [appliedRange, setAppliedRange] = useState<LoadRange | null>(null)
-  const visible = appliedRange ? filterLoads(loads, appliedRange) : loads
-
+export function Catalog() {
+  const dispatch = useAppDispatch()
+  const { items, range, appliedRange, loading, mock, error } = useAppSelector(state => state.floorLoads)
+  const user = useAppSelector(state => state.user.current)
+  useEffect(() => { void dispatch(getFloorLoads()) }, [dispatch, user, appliedRange])
   return (
     <section className="catalog-page" aria-label="Каталог нагрузок">
-      <LoadFilter range={range} onRangeChange={setRange} onApply={() => setAppliedRange(range)} />
-      {visible.length === 0 ? <p className="empty-state" role="status">В этом диапазоне нагрузки не найдены.</p> :
-        <div className="card-layout">
-          {visible.map((load) => <LoadCard key={load.id} load={load} />)}
-        </div>}
+      <LoadFilter range={range} onRangeChange={value => dispatch(setLoadRange(value))} onApply={() => dispatch(applyLoadRange())} />
+      {mock && <Alert variant="info" className="notice">Сервер недоступен. Показаны демонстрационные нагрузки.</Alert>}
+      {error && <Alert variant="danger">{error} <Button onClick={() => dispatch(getFloorLoads())}>Повторить</Button></Alert>}
+      {!loading && !error && !items.length && <p className="empty-state" role="status">В этом диапазоне нагрузки не найдены.</p>}
+      <div className="card-layout">{items.map(load => <LoadCard key={load.id} load={load} />)}</div>
     </section>
   )
 }

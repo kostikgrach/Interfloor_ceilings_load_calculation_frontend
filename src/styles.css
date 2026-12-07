@@ -34,7 +34,7 @@ body { margin: 0; background: #fff; }
 .tab.active { color: var(--green); }
 .tab:not(:disabled):hover { background: var(--green); color: #fff; }
 .tab:disabled { color: #a6a6a6; }
-.tab:focus-visible, .corner-link:focus-visible, .card-btn:focus-visible { outline: 2px solid #087acc; outline-offset: -2px; }
+.tab:focus-visible, .corner-link:focus-visible, .card-btn:focus-visible, .card-delete-btn:focus-visible { outline: 2px solid #087acc; outline-offset: -2px; }
 
 .catalog-page { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .filter-bar__label { display: block; margin: 0 0 0 1px; }
@@ -147,6 +147,17 @@ body { margin: 0; background: #fff; }
   background: transparent;
 }
 .card-likes { display: inline-flex; align-items: center; gap: 4px; color: var(--green); }
+.card-delete-btn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #c91414;
+}
+.card-delete-btn:hover { background: #fdeaea; color: #a60000; }
 .load-card .card-btn { min-height: 44px; padding: 0 5px; display: grid; place-items: center; width: 60%; font-size: 15px; }
 .empty-state { margin: 0; padding: 14px; }
 
@@ -197,3 +208,19 @@ body { margin: 0; background: #fff; }
 }
 .video-metric--load { grid-row: 4; }
 .video-metric--coefficient { grid-row: 5; }
+
+.canvas { position: relative; }
+.app-interactive { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.loading-overlay { position: absolute; inset: 0; z-index: 100; background: #ffffffb8; display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--ink); cursor: wait; }
+.notice { font-size: 13px; padding: 8px; margin: 0; border-radius: 0; }
+.form-page { padding: 16px; overflow-y: auto; }
+.form-page h1 { font-size: 25px; }
+.form-page h2 { font-size: 21px; }
+.form-page form { display: flex; flex-direction: column; gap: 16px; }
+.form-page .btn { background: var(--ink); border-color: var(--ink); border-radius: 0; }
+.form-page .btn:hover { background: var(--green); border-color: var(--green); }
+.draft-media { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.draft-media img, .draft-media video { width: 100%; height: 150px; object-fit: cover; }
+button.video-likes { color: inherit; border: 0; background: transparent; pointer-events: auto; padding: 0; }
+button.video-likes[aria-pressed="true"] { color: #b2e38c; }
+button.video-likes:disabled { opacity: 1; }

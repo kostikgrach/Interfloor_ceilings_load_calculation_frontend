@@ -6,6 +6,8 @@ export interface Load {
   reliability_coefficient: number | null
   image: string
   video: string
+  is_owner?: number
+  is_liked?: number
   likes: number[]
 }
 

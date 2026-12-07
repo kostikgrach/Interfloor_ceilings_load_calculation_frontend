@@ -1,10 +1,15 @@
 import { useEffect, useId } from 'react'
 import { CircleArrowDown, ThumbsUp } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Alert, Button } from 'react-bootstrap'
+import { useAppDispatch, useAppSelector } from '../store'
+import { getFloorLoad, toggleFloorLoadLike } from '../store/feedSlice'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { Load } from '../data'
 import { LoadVideo } from '../components/LoadMedia'
 
-function VideoCard({ load, next }: { load: Load; next?: Load }) {
+function VideoCard({ load }: { load: Load }) {
+  const dispatch = useAppDispatch()
+  const user = useAppSelector(state => state.user.current)
   const descriptionId = useId()
 
   useEffect(() => {
@@ -26,12 +31,14 @@ function VideoCard({ load, next }: { load: Load; next?: Load }) {
           </>}
         </div>
 
-        <span className="video-likes" aria-label={'Лайков: ' + load.likes.length}>
+        <button type="button" className="video-likes" disabled={!user} aria-pressed={!!user && !!load.is_liked}
+          aria-label={'Лайков: ' + load.likes.length} title={user ? 'Поставить или убрать лайк' : 'Войдите, чтобы поставить лайк'}
+          onClick={() => dispatch(toggleFloorLoadLike())}>
           <ThumbsUp size={43} aria-hidden="true" />{load.likes.length}
-        </span>
-        {next && <Link className="corner-link" to={'/feed/' + next.id} aria-label="Следующая карточка" title="Следующая карточка">
+        </button>
+        <Link className="corner-link" to={'/feed/' + load.id + '?next=true'} aria-label="Следующая карточка" title="Следующая карточка">
           <CircleArrowDown size={48} aria-hidden="true" />
-        </Link>}
+        </Link>
         <span className="video-metric video-metric--load" aria-label={'Нормативная нагрузка, кг/м²: ' + (load.standard_load ?? '—')}>
           {load.standard_load ?? '—'}
         </span>
@@ -43,20 +50,21 @@ function VideoCard({ load, next }: { load: Load; next?: Load }) {
   )
 }
 
-export function Feed({ loads }: { loads: readonly Load[] }) {
+export function Feed() {
   const { id } = useParams()
-  const position = id === undefined ? 0 : loads.findIndex((load) => String(load.id) === id)
-  const load = loads[position]
-  if (!load) {
-    return <p className="empty-state">{loads.length ? 'Карточка ленты не найдена.' : 'Каталог пока пуст.'} {loads.length > 0 && <Link to="/feed">Открыть ленту</Link>}</p>
-  }
-  return <VideoCard load={load} next={loads.length > 1 ? loads[(position + 1) % loads.length] : undefined} />
+  const [params] = useSearchParams()
+  const next = params.get('next') === 'true'
+  const dispatch = useAppDispatch()
+  const user = useAppSelector(state => state.user.current)
+  const { current, loading, mock, error } = useAppSelector(state => state.feed)
+  const query = { id: id === undefined ? undefined : Number(id), next }
+  useEffect(() => { void dispatch(getFloorLoad({ id: id === undefined ? undefined : Number(id), next })) }, [dispatch, id, next, user])
+  return <>
+    {mock && <Alert variant="info" className="notice">Сервер недоступен. Демонстрационная лента.</Alert>}
+    {error && <Alert variant="danger">{error} <Button onClick={() => dispatch(getFloorLoad(query))}>Повторить</Button></Alert>}
+    {current && <VideoCard load={current} />}
+    {!current && !loading && !error && <p className="empty-state">Карточка не найдена. <Link to="/">К каталогу</Link></p>}
+  </>
 }
 
-export function LoadDetail({ loads }: { loads: readonly Load[] }) {
-  const { id } = useParams()
-  const position = loads.findIndex((load) => String(load.id) === id)
-  const load = loads[position]
-  if (!load) return <p className="empty-state">Карточка не найдена. <Link to="/">К каталогу</Link></p>
-  return <VideoCard load={load} next={loads.length > 1 ? loads[(position + 1) % loads.length] : undefined} />
-}
+export const LoadDetail = Feed
