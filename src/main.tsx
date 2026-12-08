@@ -10,6 +10,7 @@ import { Login } from './pages/Login'
 import { Draft } from './pages/Draft'
 import { Catalog } from './pages/Catalog'
 import { Feed, LoadDetail } from './pages/Feed'
+import { registerSW } from 'virtual:pwa-register'
 
 const router = createBrowserRouter([
   {
@@ -24,10 +25,14 @@ const router = createBrowserRouter([
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-])
+], { basename: import.meta.env.BASE_URL })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Provider store={store}><RouterProvider router={router} /></Provider>
   </StrictMode>,
 )
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  registerSW({ immediate: true })
+}

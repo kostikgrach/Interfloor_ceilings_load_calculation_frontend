@@ -5,6 +5,7 @@ import { mockLoads, type Load } from '../data'
 import { filterLoads, loadLimits, type LoadRange } from '../filter'
 import { createFloorLoadThunk } from './createFloorLoadThunk'
 import { resetUser, setUser } from './userSlice'
+import { mockOnly } from '../config'
 
 export const toLoad = (load: LoadResponseDto): Load => ({
   ...load, image: mediaUrl(load.image_url), video: mediaUrl(load.video_url),
@@ -17,6 +18,7 @@ const initialState = {
 }
 export const getFloorLoads = createFloorLoadThunk('floorLoads/getFloorLoads', async (_, { getState, rejectWithValue }) => {
   const { floorLoads, user } = getState()
+  if (mockOnly) return { items: filterLoads(mockLoads, floorLoads.appliedRange), mock: true }
   try {
     const response = await api.floorLoads.listFloorLoads(floorLoads.appliedRange)
     return { items: response.data.map(toLoad), mock: false }

@@ -4,16 +4,22 @@ import { mockLoads, type Load } from '../data'
 import { createFloorLoadThunk } from './createFloorLoadThunk'
 import { toLoad } from './floorLoadsSlice'
 import { resetUser, setUser } from './userSlice'
+import { mockOnly } from '../config'
+
+function mockFeed(query: { id?: number; next?: boolean }) {
+  const index = query.id === undefined ? 0 : mockLoads.findIndex(load => load.id === query.id)
+  return { current: index < 0 ? null : mockLoads[query.next ? (index + 1) % mockLoads.length : index], mock: true }
+}
 
 const initialState = { current: null as Load | null, loading: false, mock: false, error: null as string | null, requestId: null as string | null }
 export const getFloorLoad = createFloorLoadThunk('feed/getFloorLoad', async (query: { id?: number; next?: boolean }, { getState, rejectWithValue }) => {
+  if (mockOnly) return mockFeed(query)
   try {
     const { data } = await api.floorLoads.getFloorLoad(query)
     return { current: data ? toLoad(data) : null, mock: false }
   } catch (error) {
     if (!getState().user.current && isBackendUnavailable(error)) {
-      const index = query.id === undefined ? 0 : mockLoads.findIndex(load => load.id === query.id)
-      return { current: index < 0 ? null : mockLoads[query.next ? (index + 1) % mockLoads.length : index], mock: true }
+      return mockFeed(query)
     }
     return rejectWithValue(errorMessage(error))
   }

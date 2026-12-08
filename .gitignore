@@ -2,3 +2,6 @@ node_modules/
 dist/
 .env
 .env.local
+dist-pages/
+.certs/
+public/local-ca.crt

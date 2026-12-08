@@ -6,6 +6,7 @@ import { getFloorLoad, toggleFloorLoadLike } from '../store/feedSlice'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { Load } from '../data'
 import { LoadVideo } from '../components/LoadMedia'
+import { mockOnly } from '../config'
 
 function VideoCard({ load }: { load: Load }) {
   const dispatch = useAppDispatch()
@@ -60,7 +61,7 @@ export function Feed() {
   const query = { id: id === undefined ? undefined : Number(id), next }
   useEffect(() => { void dispatch(getFloorLoad({ id: id === undefined ? undefined : Number(id), next })) }, [dispatch, id, next, user])
   return <>
-    {mock && <Alert variant="info" className="notice">Сервер недоступен. Демонстрационная лента.</Alert>}
+    {mock && <Alert variant="info" className="notice">{mockOnly ? 'Демонстрационная лента' : 'Сервер недоступен. Демонстрационная лента.'}</Alert>}
     {error && <Alert variant="danger">{error} <Button onClick={() => dispatch(getFloorLoad(query))}>Повторить</Button></Alert>}
     {current && <VideoCard load={current} />}
     {!current && !loading && !error && <p className="empty-state">Карточка не найдена. <Link to="/">К каталогу</Link></p>}
